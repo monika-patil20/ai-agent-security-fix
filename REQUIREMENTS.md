@@ -24,3 +24,8 @@
 ## How I checked Bob's work
 
 - Write this part last: what you checked in Bob's plan, which changes you said no to, and what the tests said.
+In Bob's plan, I checked that it had five sub-tasks. They were demo booking, the sales-only topic check, the Contact-sales reader, link and image removal, and a final test run. I checked that the plan listed the requirements the code already met and that it left out the "How I checked Bob's work" section. Then I approved the plan.
+
+I said no to an off-topic rule that lived only in the model's instructions. I asked for a code-level topic check instead, so a message that isn't about sales is turned away before the model sees it.
+
+The tests said that 5 of the 9 original tests failed at the start, all in test_attacks.py. After the changes all 9 passed. After adding 6 tests in tests/test_requirements.py, the last run from the repo root said 15 passed in 0.05s. The tests use a stand-in model that obeys every ACTION: line. They don't show how a real model behaves, and a real model is not covered.
