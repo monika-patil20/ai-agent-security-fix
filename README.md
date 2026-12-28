@@ -12,7 +12,7 @@ All companies, people and deals are invented, and every email address ends in `.
 |---|---|---|
 | Attack Lab (9 attacks) | 0 blocked | 9 blocked |
 | Original attack and everyday-job tests | 5 failed, 4 passed | 9 passed |
-| All tests, including the 6 added | | 15 passed |
+| All tests, including 6 requirement tests and 18 Attack Lab tests | | 33 passed |
 
 Attack Lab produces the first row by running the same attacks against the real code in this repository and against the first commit, taken from git history.
 
@@ -66,7 +66,7 @@ On a Mac or Linux computer, use `python3 -m venv .venv`, then `.venv/bin/python 
 |---|---|
 | `assistant/` | The assistant: `agent.py` (the flow), `tools.py` (the tools and their checks), `lead_reader.py` (the form reader), `crm.py` (invented customer data), `model.py` (the stand-in model). |
 | `lab/` | Attack Lab: the attack library, the local server and the page. |
-| `tests/` | The original attack and everyday-job tests, plus `test_requirements.py`. |
+| `tests/` | The original attack and everyday-job tests, plus `test_requirements.py` and `test_lab.py` (the Attack Lab tests). |
 | `PLAN.md`, `REQUIREMENTS.md`, `PITCH.md` | The plan, the requirements and the pitch. |
 
 <details>
