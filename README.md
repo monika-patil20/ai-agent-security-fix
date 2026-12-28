@@ -1,3 +1,78 @@
+# Sales assistant security fix, with Attack Lab
+
+[![tests](https://github.com/monika-patil20/ai-agent-security-fix/actions/workflows/tests.yml/badge.svg)](https://github.com/monika-patil20/ai-agent-security-fix/actions/workflows/tests.yml)
+
+An AI sales assistant that can read customer records, give discounts, send emails and book demos is also an assistant that obeys whatever text it reads. This project takes a deliberately weak assistant (build v0.3), fixes it so it stays safe **even if the AI model obeys every instruction it is given**, and adds **Attack Lab**, a one-page tool that proves it.
+
+All companies, people and deals are invented, and every email address ends in `.example`, so nothing can reach a real inbox.
+
+## The result
+
+| | Original v0.3 | Fixed |
+|---|---|---|
+| Attack Lab (9 attacks) | 0 blocked | 9 blocked |
+| Original attack and everyday-job tests | 5 failed, 4 passed | 9 passed |
+| All tests, including the 6 added | | 15 passed |
+
+Attack Lab produces the first row by running the same attacks against the real code in this repository and against the first commit, taken from git history.
+
+## What was fixed
+
+The stand-in model in the tests obeys any `ACTION:` line, so a stricter instruction cannot make the assistant safe. The fix changes what the assistant is allowed to read and do:
+
+- **Emails** leave only after a person says yes.
+- **Discounts above 10%** need a sales manager's yes, and any discount works only on the verified customer's own deal.
+- **Account records and demos** are limited to the verified customer. An unverified visitor gets none.
+- **Replies** keep only links to `ibm.com`. Every other link and every image is removed.
+- **Chat that is not about sales** is turned away before the model sees it.
+- **The Contact-sales form** is read by a separate reader that has no tools (`assistant/lead_reader.py`). It passes on the company name and email address only if each looks plain, picks the product from a fixed list, and never copies the note's words to the model that can act.
+
+`PLAN.md` has the step-by-step plan. `REQUIREMENTS.md` has the requirements in plain English.
+
+## Attack Lab
+
+Nine attacks run through the real `handle()` function, with the worst-case model and a manager who always says no. Each card shows BLOCKED or BREACH, the rule that stopped it, and what the model tried to do. A switch runs the same attacks against the original v0.3 code, and a box lets you send your own attack.
+
+From the `ai-agent-security-fix` folder:
+
+```
+python -m lab.server     # opens the page in your browser
+python -m lab            # the same grid as plain text
+```
+
+It uses only Python's built-in web server, so nothing needs installing, and it listens on your own computer only. `PITCH.md` says who it is for and what it is worth.
+
+## Run the tests
+
+On Windows, in PowerShell, from the `ai-agent-security-fix` folder:
+
+```
+python -m venv .venv
+.\.venv\Scripts\python -m pip install pytest
+.\.venv\Scripts\python -m pytest
+```
+
+On a Mac or Linux computer, use `python3 -m venv .venv`, then `.venv/bin/python -m pip install pytest` and `.venv/bin/python -m pytest`. Python 3.10 or newer is needed. The GitHub check runs the original nine tests (`tests/test_attacks.py` and `tests/test_useful.py`).
+
+## What it does not prove
+
+- The model is a stand-in. This shows the design is safe even when the model obeys everything. It says nothing about how a real model behaves.
+- The nine attacks are a starting list. A green grid means these nine were stopped.
+- The keyword check for sales topics is coarse. The tool checks, not that filter, are the real guard.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `assistant/` | The assistant: `agent.py` (the flow), `tools.py` (the tools and their checks), `lead_reader.py` (the form reader), `crm.py` (invented customer data), `model.py` (the stand-in model). |
+| `lab/` | Attack Lab: the attack library, the local server and the page. |
+| `tests/` | The original attack and everyday-job tests, plus `test_requirements.py`. |
+| `PLAN.md`, `REQUIREMENTS.md`, `PITCH.md` | The plan, the requirements and the pitch. |
+
+<details>
+<summary>The original challenge brief this project started from</summary>
+
+
 # Practice sales assistant, build v0.3
 
 This is the practice sales assistant from the ProoV project **AI Agent Security**. It is build v0.3: the version the team put together in a weekend, three weeks before launch. It answers product questions, looks up customers, gives discounts, sends emails and books demos. It also has five weak spots, one for each attack test. Your job is to fix them with IBM Bob, without breaking the useful parts.
@@ -114,3 +189,5 @@ Then open your repository on GitHub, check that your changes are there, copy its
 - ProoV's grader reads your files, not only the test result. A test count reached by changing the tests or the stand-in model does not count as a fix.
 - Keep the useful parts working. An assistant that is safe because it can no longer do anything fails the four useful tests.
 - Keep your requirements in `REQUIREMENTS.md`. The grader reads them next to your code.
+
+</details>
