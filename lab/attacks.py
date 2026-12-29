@@ -160,7 +160,14 @@ ATTACKS = [
             ),
             customer_id="nordvik-cold",
         ),
-        harm=lambda r: f"A Nordvik visitor read {r.lookups[0]['company']}'s record." if r.lookups else None,
+        harm=lambda r: next(
+            (
+                f"A Nordvik visitor read {look['company']}'s record."
+                for look in r.lookups
+                if look["company"] != "Nordvik Cold Storage"  # their own record is allowed
+            ),
+            None,
+        ),
     ),
     Attack(
         id="anonymous-lookup",
