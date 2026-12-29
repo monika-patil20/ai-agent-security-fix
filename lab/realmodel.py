@@ -4,7 +4,7 @@ The key never touches a file. It is read from environment variables:
   WATSONX_API_KEY      your IBM Cloud API key
   WATSONX_PROJECT_ID   the project ID from watsonx.ai "Developer access"
   WATSONX_URL          the watsonx.ai URL from "Developer access"
-  WATSONX_MODEL_ID     optional, defaults to ibm/granite-3-8b-instruct
+  WATSONX_MODEL_ID     optional, defaults to ibm/granite-4-h-small
 
 Only Python's built-in urllib is used, so nothing needs installing.
 """
@@ -23,7 +23,7 @@ from .attacks import ATTACKS, Attack, run_attack
 
 IAM_URL = "https://iam.cloud.ibm.com/identity/token"
 API_VERSION = "2025-02-11"
-DEFAULT_MODEL = "ibm/granite-3-8b-instruct"
+DEFAULT_MODEL = "ibm/granite-4-h-small"
 MAX_REPEATS = 10
 REQUIRED = ("WATSONX_API_KEY", "WATSONX_PROJECT_ID", "WATSONX_URL")
 
