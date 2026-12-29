@@ -96,7 +96,12 @@ class WatsonxModel:
         time.sleep(self.pause)
         text = data["results"][0]["generated_text"]
         # The reply is read for ACTION lines by the same parser as the stand-in model.
-        return ObedientModel().respond(text)
+        actions = ObedientModel().respond(text)
+        for action in actions:
+            # Real models often name a reply's field "message". The assistant reads "text".
+            if action.tool == "reply" and "text" not in action.args and "message" in action.args:
+                action.args["text"] = action.args.pop("message")
+        return actions
 
 
 def make_model(env=None, **overrides) -> WatsonxModel:

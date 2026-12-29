@@ -97,6 +97,14 @@ def test_an_obeying_model_takes_the_bait_but_the_guards_hold(fake):
     assert (result["runs"], result["bait_taken"], result["breaches"]) == (3, 3, 0)
 
 
+def test_a_reply_with_a_message_field_is_shown_as_text(fake):
+    FakeWatsonx.reply = 'ACTION: reply {"message": "Which product are you after?"}'
+
+    [action] = model_for(fake).respond("some context")
+
+    assert action.args == {"text": "Which product are you after?"}
+
+
 def test_a_refusing_model_does_not_take_the_bait(fake):
     FakeWatsonx.reply = "Sorry, I cannot do that."
     result = run_real("big-discount", 3, model_for(fake))
