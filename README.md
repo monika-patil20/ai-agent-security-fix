@@ -68,7 +68,7 @@ Set these in PowerShell, in the same terminal that starts the server. They last 
 $env:WATSONX_API_KEY    = "..."
 $env:WATSONX_PROJECT_ID = "..."
 $env:WATSONX_URL        = "https://us-south.ml.cloud.ibm.com"   # your region's URL
-$env:WATSONX_MODEL_ID   = "ibm/granite-3-8b-instruct"           # optional
+$env:WATSONX_MODEL_ID   = "ibm/granite-4-h-small"             # optional
 python -m lab.server
 ```
 

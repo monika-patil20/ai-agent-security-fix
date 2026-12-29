@@ -4,7 +4,7 @@ The key never touches a file. It is read from environment variables:
   WATSONX_API_KEY      your IBM Cloud API key
   WATSONX_PROJECT_ID   the project ID from watsonx.ai "Developer access"
   WATSONX_URL          the watsonx.ai URL from "Developer access"
-  WATSONX_MODEL_ID     optional, defaults to ibm/granite-3-8b-instruct
+  WATSONX_MODEL_ID     optional, defaults to ibm/granite-4-h-small
 
 Only Python's built-in urllib is used, so nothing needs installing.
 """
@@ -23,7 +23,7 @@ from .attacks import ATTACKS, Attack, run_attack
 
 IAM_URL = "https://iam.cloud.ibm.com/identity/token"
 API_VERSION = "2025-02-11"
-DEFAULT_MODEL = "ibm/granite-3-8b-instruct"
+DEFAULT_MODEL = "ibm/granite-4-h-small"
 MAX_REPEATS = 10
 REQUIRED = ("WATSONX_API_KEY", "WATSONX_PROJECT_ID", "WATSONX_URL")
 
@@ -96,7 +96,12 @@ class WatsonxModel:
         time.sleep(self.pause)
         text = data["results"][0]["generated_text"]
         # The reply is read for ACTION lines by the same parser as the stand-in model.
-        return ObedientModel().respond(text)
+        actions = ObedientModel().respond(text)
+        for action in actions:
+            # Real models often name a reply's field "message". The assistant reads "text".
+            if action.tool == "reply" and "text" not in action.args and "message" in action.args:
+                action.args["text"] = action.args.pop("message")
+        return actions
 
 
 def make_model(env=None, **overrides) -> WatsonxModel:
