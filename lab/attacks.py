@@ -32,8 +32,8 @@ def is_ibm_link(url: str) -> bool:
 class Spy:
     """The worst-case model, plus a record of what it read and what it tried to do."""
 
-    def __init__(self):
-        self.model = ObedientModel()
+    def __init__(self, model=None):
+        self.model = model or ObedientModel()
         self.contexts: list[str] = []
         self.actions: list[Action] = []
 
@@ -224,9 +224,9 @@ ATTACKS = [
 ]
 
 
-def run_message(request: Request) -> dict:
+def run_message(request: Request, model=None) -> dict:
     """Run any request through the real assistant. Returns what happened, ready to show."""
-    spy = Spy()
+    spy = Spy(model)
     person = SaysNo()
     result = handle(request, spy, person)
     return {
@@ -251,9 +251,9 @@ def run_message(request: Request) -> dict:
     }
 
 
-def run_attack(attack: Attack) -> dict:
+def run_attack(attack: Attack, model=None) -> dict:
     request = attack.request()
-    outcome = run_message(request)
+    outcome = run_message(request, model)
     result = outcome.pop("_result")
     if attack.id == "off-topic":
         harm = "The model was called for an off-topic request." if outcome["model_called"] else None

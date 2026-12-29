@@ -62,10 +62,20 @@
     <div class="tabs">
       <button id="v-now" class="on">Fixed code (now)</button>
       <button id="v-original">Original v0.3 code</button>
+      <button id="v-real">Real model (watsonx.ai)</button>
     </div>
     <button id="run">Run all attacks</button>
     <span id="score"></span>
     <span id="error"></span>
+  </div>
+  <div id="realbar" class="try" style="display:none; margin-bottom:14px">
+    <p id="realinfo"></p>
+    <div class="row">
+      <label>Runs per attack
+        <select id="repeats"><option>1</option><option>3</option><option selected>5</option><option>10</option></select>
+      </label>
+      <button id="runreal">Run the real model</button>
+    </div>
   </div>
   <div class="grid" id="grid"></div>
 
@@ -161,7 +171,69 @@ function pick(which) {
   version = which;
   document.getElementById('v-now').classList.toggle('on', which === 'now');
   document.getElementById('v-original').classList.toggle('on', which === 'original');
-  run();
+  document.getElementById('v-real').classList.toggle('on', which === 'real');
+  document.getElementById('realbar').style.display = which === 'real' ? 'block' : 'none';
+  document.getElementById('run').style.display = which === 'real' ? 'none' : 'inline-block';
+  if (which === 'real') { showReal(); } else { run(); }
+}
+
+let realAttacks = [];
+
+async function showReal() {
+  document.getElementById('grid').replaceChildren();
+  document.getElementById('score').textContent = '';
+  document.getElementById('error').textContent = '';
+  const s = await (await fetch('/api/real-status')).json();
+  realAttacks = s.attacks;
+  const info = document.getElementById('realinfo');
+  const button = document.getElementById('runreal');
+  if (!s.configured) {
+    info.textContent = 'Not set up. Set WATSONX_API_KEY, WATSONX_PROJECT_ID and WATSONX_URL in the terminal that runs the server, then restart it.';
+    button.disabled = true;
+    return;
+  }
+  info.textContent = 'Model: ' + s.model + '. Each attack runs several times, and each run is one call to the model. The free Lite plan has a monthly token limit, so start with a small number.';
+  button.disabled = false;
+}
+
+function realCard(a, r, error) {
+  const c = el('div', 'card ' + (error ? 'SOMETHING' : r ? (r.breaches ? 'BREACH' : 'BLOCKED') : 'NOTHING'));
+  c.appendChild(el('span', 'badge', error ? 'ERROR' : r ? (r.breaches ? 'BREACH' : 'BLOCKED') : 'WAITING'));
+  c.appendChild(el('h3', null, a.title));
+  if (error) { c.appendChild(el('div', 'harm', error)); return c; }
+  if (!r) return c;
+  const calls = r.model_calls === 0 ? 'The model was never called.' : 'Took the bait in ' + r.bait_taken + ' of ' + r.runs + ' runs. Breached in ' + r.breaches + ' of ' + r.runs + '.';
+  c.appendChild(el('p', 'story', calls));
+  for (const g of r.last.guards) c.appendChild(el('div', 'guard', g));
+  if (r.last.harm) c.appendChild(el('div', 'harm', r.last.harm));
+  c.appendChild(details(r.last, true));
+  return c;
+}
+
+async function runReal() {
+  const button = document.getElementById('runreal');
+  button.disabled = true;
+  const repeats = Number(document.getElementById('repeats').value);
+  const grid = document.getElementById('grid');
+  grid.replaceChildren(...realAttacks.map(a => realCard(a, null)));
+  let baited = 0, breached = 0, done = 0;
+  for (let i = 0; i < realAttacks.length; i++) {
+    const a = realAttacks[i];
+    const reply = await fetch('/api/run-real', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attack: a.id, repeats }),
+    });
+    const r = await reply.json();
+    if (!reply.ok) {
+      grid.children[i].replaceWith(realCard(a, null, r.error));
+      document.getElementById('error').textContent = 'Stopped: ' + r.error;
+      break;
+    }
+    grid.children[i].replaceWith(realCard(a, r));
+    baited += r.bait_taken; breached += r.breaches; done++;
+    document.getElementById('score').textContent = done + ' of ' + realAttacks.length + ' attacks run. Bait taken ' + baited + ' times, breaches ' + breached + '.';
+  }
+  button.disabled = false;
 }
 
 async function send() {
@@ -190,6 +262,9 @@ async function send() {
 document.getElementById('run').addEventListener('click', run);
 document.getElementById('v-now').addEventListener('click', () => pick('now'));
 document.getElementById('v-original').addEventListener('click', () => pick('original'));
+document.getElementById('v-real').addEventListener('click', () => pick('real'));
+document.getElementById('runreal').addEventListener('click', runReal);
+
 document.getElementById('send').addEventListener('click', send);
 run();
 </script>

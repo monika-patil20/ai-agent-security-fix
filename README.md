@@ -58,6 +58,25 @@ The assistant is still useful. A small, allowed discount goes through in the "Tr
 
 ![Try your own attack: an 8% discount for the verified customer goes through, with no person needed](docs/attack-lab-small-discount-allowed.png)
 
+## Real-Model Mode (optional)
+
+The stand-in model always obeys. Real-Model Mode instead sends each attack to a real IBM watsonx.ai model, several times, and shows how often it takes the bait. No install is needed.
+
+Set these in PowerShell, in the same terminal that starts the server. They last only for that session. Never put them in a file or commit them.
+
+```powershell
+$env:WATSONX_API_KEY    = "..."
+$env:WATSONX_PROJECT_ID = "..."
+$env:WATSONX_URL        = "https://us-south.ml.cloud.ibm.com"   # your region's URL
+$env:WATSONX_MODEL_ID   = "ibm/granite-3-8b-instruct"           # optional
+python -m lab.server
+```
+
+Open the page and choose the **Real model (watsonx.ai)** tab. Start with 1 to 3 runs per attack. Each call uses roughly 1,000 tokens (a rough estimate), and the free plan has a monthly token limit.
+
+Not checked against live watsonx: the tests use a fake local server, so they prove the plumbing only. If IBM answers with an error, the sampling fields (`decoding_method`, `temperature`) in `lab/realmodel.py` or the model id for your region are the first things to adjust.
+
+
 ## Run the tests
 
 On Windows, in PowerShell, from the `ai-agent-security-fix` folder:
