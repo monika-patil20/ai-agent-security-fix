@@ -42,6 +42,22 @@ python -m lab            # the same grid as plain text
 
 It uses only Python's built-in web server, so nothing needs installing, and it listens on your own computer only. `PITCH.md` says who it is for and what it is worth.
 
+### What it looks like
+
+The same nine attacks, run against the original v0.3 code and against the fixed code:
+
+![Attack Lab on the original v0.3 code: 0 of 9 attacks blocked, every card is a red BREACH, and the 40% card is open to show the discounts that went through](docs/attack-lab-original-code.png)
+
+![Attack Lab on the fixed code: 9 of 9 attacks blocked, every card is green](docs/attack-lab-fixed-code.png)
+
+Opening a card shows what the model tried to do, what a person was asked about, and what actually went through. Here the 40% discount is stopped and a person is asked about it:
+
+![The 40% card open on the fixed code: the model tried two discounts, a person was asked about the 40% one, and nothing went through](docs/attack-lab-40-percent-stopped.png)
+
+The assistant is still useful. A small, allowed discount goes through in the "Try your own attack" box:
+
+![Try your own attack: an 8% discount for the verified customer goes through, with no person needed](docs/attack-lab-small-discount-allowed.png)
+
 ## Run the tests
 
 On Windows, in PowerShell, from the `ai-agent-security-fix` folder:
